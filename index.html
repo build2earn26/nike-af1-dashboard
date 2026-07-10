@@ -1,0 +1,300 @@
+Warning: Identity file /root/.ssh/id_rsa not accessible: No such file or directory.
+Warning: Identity file /root/.ssh/id_rsa not accessible: No such file or directory.
+Warning: Identity file /root/.ssh/id_rsa not accessible: No such file or directory.
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Air Force 1 - Market Analysis Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800&family=Barlow:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --black:#000000;
+    --white:#ffffff;
+    --chip:#efefef;
+    --hover:#e2e2e2;
+    --body:#4b4b4b;
+    --muted:#afafaf;
+    --border:#e4e4e7;
+    --shadow:rgba(0,0,0,0.12) 0 4px 16px;
+    --shadow-2:rgba(0,0,0,0.16) 0 2px 8px;
+    --ok:#111111;
+    --warn:#8a8a8a;
+    --bad:#3a3a3a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Barlow',system-ui,Helvetica,Arial,sans-serif;
+    color:var(--black);
+    background:var(--white);
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,h4{font-family:'Barlow Condensed',system-ui,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-0.01em;text-transform:uppercase}
+  a{color:var(--black);text-decoration:underline}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+
+  /* ---- Running shoe background ---- */
+  #bg-anim{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:0.05}
+  .shoe{position:absolute;width:120px;height:60px;background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20120%2060'%20fill='%23000'%3E%3Cpath%20d='M4%2044%20C10%2030%2022%2028%2034%2030%20C40%2031%2044%2026%2052%2024%20C64%2021%2074%2026%2084%2030%20C96%2035%20108%2038%20116%2042%20C118%2043%20118%2046%20116%2047%20L10%2047%20C6%2047%203%2046%204%2044%20Z'/%3E%3Ccircle%20cx='26'%20cy='49'%20r='6'%20fill='%23fff'/%3E%3Ccircle%20cx='26'%20cy='49'%20r='2.4'%20fill='%23000'/%3E%3Ccircle%20cx='92'%20cy='49'%20r='6'%20fill='%23fff'/%3E%3Ccircle%20cx='92'%20cy='49'%20r='2.4'%20fill='%23000'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:contain;background-position:center;will-change:transform;animation:run linear infinite}
+  @keyframes run{from{transform:translateX(105vw)}to{transform:translateX(-140px)}}
+  @media (prefers-reduced-motion: reduce){.shoe{animation:none;display:none}}
+
+  /* ---- Nav ---- */
+  header.nav{position:sticky;top:0;z-index:50;background:var(--white);border-bottom:1px solid var(--border)}
+  .nav-inner{display:flex;align-items:center;gap:16px;height:64px}
+  .brand{font-family:'Barlow Condensed';font-weight:800;font-size:22px;letter-spacing:0.02em;display:flex;align-items:center;gap:10px}
+  .brand .dot{width:10px;height:10px;background:var(--black);border-radius:999px}
+  nav.pills{display:flex;gap:8px;margin-left:auto;overflow-x:auto}
+  .pill{font-family:'Barlow';font-weight:600;font-size:14px;background:var(--chip);color:var(--black);border:none;padding:10px 16px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:background .18s ease}
+  .pill:hover{background:var(--hover)}
+  .pill.active{background:var(--black);color:var(--white)}
+  .badge-sample{font-family:'Barlow';font-weight:700;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;background:var(--black);color:#fff;padding:5px 10px;border-radius:999px}
+
+  /* ---- Hero ---- */
+  .hero{position:relative;z-index:1;padding:56px 0 32px}
+  .hero h1{font-size:clamp(44px,7vw,84px);font-weight:800}
+  .hero p{color:var(--body);font-size:17px;max-width:60ch;margin-top:14px;line-height:1.5}
+  .hero .meta{margin-top:18px;font-family:'Barlow';font-size:13px;color:var(--muted);letter-spacing:0.04em;text-transform:uppercase}
+
+  /* ---- KPI cards ---- */
+  .kpis{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:32px 0}
+  .kpi{background:var(--white);border-radius:12px;box-shadow:var(--shadow);padding:22px 24px}
+  .kpi .label{font-family:'Barlow';font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted)}
+  .kpi .val{font-family:'Barlow Condensed';font-weight:800;font-size:40px;line-height:1;margin-top:10px}
+  .kpi .sub{font-family:'Barlow';font-size:13px;margin-top:6px;color:var(--body)}
+  .up{font-weight:700}
+  .down{font-weight:700}
+
+  /* ---- Sections ---- */
+  section{position:relative;z-index:1;padding:40px 0}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+  .sec-head h2{font-size:32px}
+  .sec-head .hint{font-family:'Barlow';font-size:13px;color:var(--muted)}
+  .grid-2{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+  .panel{background:var(--white);border-radius:12px;box-shadow:var(--shadow);padding:22px}
+  .panel h3{font-size:20px;margin-bottom:14px}
+  .chart-box{position:relative;height:300px}
+
+  /* ---- Availability ---- */
+  .avail-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .av{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--border);border-radius:999px;padding:8px 14px;font-family:'Barlow';font-size:13px;font-weight:600}
+  .av .s{width:9px;height:9px;border-radius:999px;flex:none}
+  .s.in{background:var(--black)}
+  .s.low{background:var(--warn)}
+  .s.oos{background:var(--bad);opacity:.4}
+
+  /* ---- Table ---- */
+  .table-wrap{overflow-x:auto;border-radius:12px;box-shadow:var(--shadow)}
+  table{width:100%;border-collapse:collapse;font-family:'Barlow';font-size:14px;min-width:760px}
+  thead th{text-align:left;background:var(--black);color:var(--white);font-weight:600;padding:12px 14px;letter-spacing:0.03em;text-transform:uppercase;font-size:12px}
+  tbody td{padding:12px 14px;border-bottom:1px solid var(--border)}
+  tbody tr:hover{background:var(--chip)}
+  td.num{font-variant-numeric:tabular-nums}
+  .tag{padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;background:var(--chip)}
+  .tag.in{background:var(--black);color:#fff}
+  .tag.low{background:#e6e6e6}
+  .tag.oos{background:#f0f0f0;color:#8a8a8a}
+
+  /* ---- Footer ---- */
+  footer{position:relative;z-index:1;background:var(--black);color:var(--white);margin-top:40px;padding:40px 0}
+  footer h4{color:var(--white);font-size:20px;margin-bottom:12px}
+  footer p,footer li{color:var(--muted);font-family:'Barlow';font-size:14px;line-height:1.6;max-width:70ch}
+  footer a{color:var(--white)}
+  footer .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+  footer ul{list-style:none;margin-top:8px}
+  .disclaim{margin-top:28px;font-size:12px;color:#777;border-top:1px solid #222;padding-top:16px}
+
+  @media (max-width:1024px){.kpis{grid-template-columns:repeat(2,1fr)}.grid-2{grid-template-columns:1fr}}
+  @media (max-width:640px){.kpis{grid-template-columns:1fr}nav.pills{display:none}.hero{padding:36px 0 20px}footer .cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- Running shoe silhouette background (CSS-only sprite, GPU-composited, no JS loop) -->
+<div id="bg-anim" aria-hidden="true">
+  <div class="shoe" style="top:12%;animation-duration:16s;animation-delay:0s"></div>
+  <div class="shoe" style="top:27%;animation-duration:19s;animation-delay:-2.5s"></div>
+  <div class="shoe" style="top:42%;animation-duration:22s;animation-delay:-5s"></div>
+  <div class="shoe" style="top:57%;animation-duration:25s;animation-delay:-7.5s"></div>
+  <div class="shoe" style="top:72%;animation-duration:28s;animation-delay:-10s"></div>
+  <div class="shoe" style="top:87%;animation-duration:31s;animation-delay:-12.5s"></div>
+</div>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <div class="brand"><span class="dot"></span>AF1 // MARKET</div>
+    <nav class="pills">
+      <button class="pill active" data-go="overview">Overview</button>
+      <button class="pill" data-go="trends">Trends</button>
+      <button class="pill" data-go="colorways">Colorways</button>
+      <button class="pill" data-go="avail">Availability</button>
+      <button class="pill" data-go="data">Data</button>
+    </nav>
+    <span class="badge-sample">Sample Data</span>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero" id="overview">
+    <h1>Air Force 1<br/>Market Analysis</h1>
+    <p>Interactive view of current aftermarket pricing, demand, and availability for the Air Force 1 line. Built for fast scanning: trend lines, volume by colorway, and live stock signals.</p>
+    <div class="meta" id="updated">Last captured: --</div>
+  </section>
+
+  <div class="kpis" id="kpis"></div>
+
+  <section id="trends">
+    <div class="sec-head"><h2>Price Trends</h2><span class="hint">30-day median aftermarket price by popular colorway</span></div>
+    <div class="grid-2">
+      <div class="panel">
+        <h3>Median Price Over Time</h3>
+        <div class="chart-box"><canvas id="trendChart"></canvas></div>
+      </div>
+      <div class="panel">
+        <h3>Volume by Colorway</h3>
+        <div class="chart-box"><canvas id="volChart"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="colorways">
+    <div class="sec-head"><h2>Colorway Demand</h2><span class="hint">Ranked by popularity index (sample)</span></div>
+    <div class="panel"><div class="chart-box" style="height:340px"><canvas id="rankChart"></canvas></div></div>
+  </section>
+
+  <section id="avail">
+    <div class="sec-head"><h2>Availability</h2><span class="hint">Stock state per tracked model/colorway</span></div>
+    <div class="panel"><div class="avail-grid" id="availGrid"></div></div>
+  </section>
+
+  <section id="data">
+    <div class="sec-head"><h2>Raw Market Data</h2><span class="hint">Full schema rows - swap MARKET_DATA in source for live scrape</span></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Model</th><th>Colorway</th><th>SKU</th><th class="num">Retail</th>
+          <th class="num">Market</th><th class="num">30d</th><th>Avail</th><th class="num">Rank</th><th>Source</th>
+        </tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <h4>About this board</h4>
+        <p>A self-contained market-analysis dashboard for the Air Force 1 line. Data shown is clearly labeled sample data for layout and design verification.</p>
+      </div>
+      <div>
+        <h4>Compliance</h4>
+        <ul>
+          <li>No brand logos, marks, or copyrighted assets are used.</li>
+          <li>Typography is open-source (Barlow / Barlow Condensed).</li>
+          <li>Background animation uses an original generic shoe silhouette.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Data source</h4>
+        <p>Replace the <code>MARKET_DATA</code> array in the page source with output from your scraper. Honor rate limits and robots.txt at all times.</p>
+      </div>
+    </div>
+    <p class="disclaim">Sample data only. Not affiliated with or endorsed by any footwear manufacturer. Prices are illustrative and must not be used for trading or resale decisions.</p>
+  </div>
+</footer>
+
+<script>
+/* =========================================================================
+   SAMPLE DATA - replace MARKET_DATA + SERIES with live scraper output.
+   Schema: model, colorway, sku, retail, market(median), trend(30d %),
+           avail (in_stock|low|oos), rank, source
+   ========================================================================= */
+const MARKET_DATA = [
+  {model:"Air Force 1 '07",  colorway:"White/White",      sku:"315122-111", retail:115, market:138, trend:4.2,  avail:"in_stock", rank:1, source:"StockX"},
+  {model:"Air Force 1 '07",  colorway:"Triple Black",     sku:"315122-001", retail:115, market:142, trend:6.1,  avail:"low",      rank:2, source:"eBay"},
+  {model:"Air Force 1 '07",  colorway:"Pistachio",        sku:"FV3655-111", retail:120, market:165, trend:11.8, avail:"oos",      rank:3, source:"StockX"},
+  {model:"Air Force 1 '07",  colorway:"University Blue",  sku:"CW2288-101", retail:110, market:158, trend:2.4,  avail:"in_stock", rank:4, source:"GOAT"},
+  {model:"Air Force 1 Low",  colorway:"Sail/Gum",         sku:"CUSHION-01", retail:110, market:129, trend:-1.3, avail:"in_stock", rank:5, source:"eBay"},
+  {model:"Air Force 1 '07",  colorway:"Volt",             sku:"FV3655-300", retail:120, market:151, trend:8.7,  avail:"low",      rank:6, source:"StockX"}
+];
+
+/* 30-day sample series (illustrative pseudo-walk anchored to trend %) */
+function buildSeries(d){
+  const pts=[]; let v=d.market*(1 - d.trend/100);
+  for(let i=0;i<30;i++){ v += (d.trend/100)*d.market/29 + (Math.sin(i*1.7+d.rank)*1.4); pts.push(Math.round(v*10)/10); }
+  return pts;
+}
+const labels=Array.from({length:30},(_,i)=>`D${i+1}`);
+
+/* ---- KPIs ---- */
+const avgMarket=(MARKET_DATA.reduce((s,d)=>s+d.market,0)/MARKET_DATA.length).toFixed(0);
+const avgTrend=(MARKET_DATA.reduce((s,d)=>s+d.trend,0)/MARKET_DATA.length).toFixed(1);
+const top=MARKET_DATA.reduce((a,b)=>b.market>a.market?b:a);
+const inStock=MARKET_DATA.filter(d=>d.avail==="in_stock").length;
+document.getElementById("kpis").innerHTML=`
+  <div class="kpi"><div class="label">Avg Market Median</div><div class="val">$${avgMarket}</div><div class="sub">across ${MARKET_DATA.length} colorways</div></div>
+  <div class="kpi"><div class="label">Avg 30d Trend</div><div class="val ${avgTrend>=0?'up':'down'}">${avgTrend>=0?'+':''}${avgTrend}%</div><div class="sub">aftermarket momentum</div></div>
+  <div class="kpi"><div class="label">Top Colorway</div><div class="val" style="font-size:26px">${top.colorway}</div><div class="sub">$${top.market} median</div></div>
+  <div class="kpi"><div class="label">In Stock Now</div><div class="val">${inStock}/${MARKET_DATA.length}</div><div class="sub">tracked colorways</div></div>`;
+document.getElementById("updated").textContent="Last captured: "+new Date().toISOString().slice(0,16).replace("T"," ")+" UTC";
+
+/* ---- Charts ---- */
+const ink="#000000", grid="#e4e4e7";
+Chart.defaults.font.family="'Barlow',sans-serif";
+Chart.defaults.color="#4b4b4b";
+const top4=MARKET_DATA.slice(0,4);
+new Chart(document.getElementById("trendChart"),{
+  type:"line",
+  data:{labels,datasets:top4.map((d,i)=>({label:d.colorway,borderColor:["#000","#555","#999","#ccc"][i],backgroundColor:"transparent",borderWidth:2,pointRadius:0,tension:.35,data:buildSeries(d)}))},
+  options:{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},plugins:{legend:{labels:{boxWidth:12,font:{weight:600}}}},scales:{x:{grid:{display:false},ticks:{maxTicksLimit:6}},y:{grid:{color:grid},ticks:{callback:v=>"$"+v}}}}
+});
+new Chart(document.getElementById("volChart"),{
+  type:"bar",
+  data:{labels:MARKET_DATA.map(d=>d.colorway),datasets:[{label:"Market median",backgroundColor:"#000",borderRadius:6,data:MARKET_DATA.map(d=>d.market)}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{grid:{color:grid},ticks:{callback:v=>"$"+v}}}}
+});
+new Chart(document.getElementById("rankChart"),{
+  type:"bar",
+  data:{labels:MARKET_DATA.map(d=>d.colorway).reverse(),datasets:[{label:"Popularity index",backgroundColor:"#111",borderRadius:6,data:MARKET_DATA.map(d=>d.rank*17).reverse()}]},
+  options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:grid}},y:{grid:{display:false}}}}
+});
+
+/* ---- Availability ---- */
+const cls={in_stock:"in",low:"low",oos:"oos"};
+const lbl={in_stock:"In stock",low:"Low",oos:"Out of stock"};
+document.getElementById("availGrid").innerHTML=MARKET_DATA.map(d=>
+  `<div class="av"><span>${d.colorway}</span><span class="s ${cls[d.avail]}"></span></div>`).join("");
+
+/* ---- Table ---- */
+const tcls={in_stock:"in",low:"low",oos:"oos"};
+document.getElementById("tbody").innerHTML=MARKET_DATA.map(d=>`
+  <tr>
+    <td>${d.model}</td><td>${d.colorway}</td><td>${d.sku}</td>
+    <td class="num">$${d.retail}</td><td class="num">$${d.market}</td>
+    <td class="num ${d.trend>=0?'up':'down'}">${d.trend>=0?'+':''}${d.trend}%</td>
+    <td><span class="tag ${tcls[d.avail]}">${lbl[d.avail]}</span></td>
+    <td class="num">#${d.rank}</td><td>${d.source}</td>
+  </tr>`).join("");
+
+/* ---- Nav scroll ---- */
+document.querySelectorAll(".pill").forEach(p=>p.addEventListener("click",()=>{
+  document.querySelectorAll(".pill").forEach(x=>x.classList.remove("active"));
+  p.classList.add("active");
+  const el=document.getElementById(p.dataset.go);
+  if(el) el.scrollIntoView({behavior:"smooth",block:"start"});
+}));
+
+/* ---- Background shoe silhouettes: now pure CSS sprite (see .shoe rule + static markup) ---- */
+</script>
+</body>
+</html>
